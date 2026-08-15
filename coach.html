@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResetU Meal Scan — Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--petrol:#0E1F2A;--petrol-2:#16303F;--bone:#EFE7DA;--signal:#FF5A1F;--tan:#D9B382;--line:rgba(239,231,218,.14);--dim:rgba(239,231,218,.55)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--petrol);color:var(--bone);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+  h1,h2,h3{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+  .num{font-family:'JetBrains Mono',monospace;font-weight:700}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .brand{font-family:'Barlow Condensed',sans-serif;font-size:24px;text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+  .brand span{color:var(--signal)}
+  header{border-bottom:1px solid var(--line);padding:16px 20px}
+  header .inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+  .card{background:var(--petrol-2);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+  input{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line);color:var(--bone);padding:12px 13px;border-radius:9px;font-size:16px;font-family:Inter}
+  input:focus{outline:2px solid var(--signal);outline-offset:1px}
+  .btn{background:var(--signal);color:#0E1F2A;border:0;padding:14px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;width:100%}
+  .ghost{background:none;border:1px solid var(--line);color:var(--dim);font-size:12px;padding:7px 12px;border-radius:999px;cursor:pointer;font-family:Inter}
+  .ghost:hover{color:var(--bone);border-color:var(--bone)}
+  .err{background:rgba(255,90,31,.12);border:1px solid rgba(255,90,31,.4);color:#FFB396;padding:11px 13px;border-radius:9px;font-size:14px;margin-bottom:12px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+  .stat{background:var(--petrol-2);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stat .v{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:30px;letter-spacing:-.02em;margin-top:4px}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:0 12px 12px;font-weight:500;white-space:nowrap}
+  td{padding:14px 12px;border-top:1px solid var(--line);vertical-align:middle}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:rgba(255,255,255,.03)}
+  .who b{display:block;font-weight:600}
+  .who span{font-size:12px;color:var(--dim)}
+  .adh{display:flex;gap:3px}
+  .adh i{width:9px;height:20px;border-radius:2px;background:rgba(0,0,0,.35);display:block}
+  .adh i.on{background:var(--tan)}
+  .tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);font-family:'JetBrains Mono',monospace}
+  .tag.cold{border-color:rgba(255,90,31,.5);color:#FFB396}
+  .meal{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .meal:last-child{border-bottom:0}
+  .meal img{width:58px;height:58px;border-radius:9px;object-fit:cover;flex:0 0 58px;background:rgba(0,0,0,.3)}
+  .meal .body{flex:1;min-width:0}
+  .chart{display:flex;align-items:flex-end;gap:5px;height:90px;margin:14px 0}
+  .chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+  .chart .col i{display:block;background:var(--tan);border-radius:3px 3px 0 0;min-height:3px}
+  .lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--dim);text-align:center;margin-top:5px}
+  .hide{display:none !important}
+  .fine{font-size:12px;color:var(--dim)}
+  .scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+
+<header><div class="inner">
+  <div class="brand">RESET<span>U</span> <span style="color:var(--dim);font-weight:500">Coach</span></div>
+  <button class="ghost hide" id="out">Sign out</button>
+</div></header>
+
+<div class="wrap">
+
+  <div id="gate">
+    <div class="card" style="max-width:400px;margin:60px auto">
+      <h2 style="font-size:24px;margin-bottom:14px">Coach access</h2>
+      <div id="gateErr" class="err hide"></div>
+      <input id="pw" type="password" placeholder="Password" style="margin-bottom:12px">
+      <button class="btn" id="go">Open dashboard</button>
+    </div>
+  </div>
+
+  <div id="board" class="hide">
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <h2 style="font-size:22px;margin-bottom:16px">Clients</h2>
+      <div class="scroll"><table>
+        <thead><tr>
+          <th>Client</th><th>Goal</th><th>Last 7 days</th><th>Avg kcal</th><th>Avg protein</th><th>Meals</th><th>Last log</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div id="detail" class="hide">
+    <button class="ghost" id="back" style="margin-bottom:16px">Back to all clients</button>
+    <div id="detailBody"></div>
+  </div>
+
+</div>
+
+<script>
+let pw = sessionStorage.getItem("resetu_coach_pw") || "";
+const $ = s => document.querySelector(s);
+
+async function api(path) {
+  const r = await fetch(path, { headers: { "x-coach-password": pw } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Request failed.");
+  return d;
+}
+
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function fdate(d) { return d ? new Date(String(d).slice(0,10) + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "Never"; }
+
+$("#go").onclick = async () => {
+  pw = $("#pw").value;
+  try {
+    await load();
+    sessionStorage.setItem("resetu_coach_pw", pw);
+  } catch (e) {
+    $("#gateErr").textContent = e.message;
+    $("#gateErr").classList.remove("hide");
+  }
+};
+$("#pw").onkeydown = e => { if (e.key === "Enter") $("#go").click(); };
+$("#out").onclick = () => { sessionStorage.removeItem("resetu_coach_pw"); location.reload(); };
+$("#back").onclick = () => { $("#detail").classList.add("hide"); $("#board").classList.remove("hide"); };
+
+async function load() {
+  const { clients, stats } = await api("/api/coach/clients");
+  $("#gate").classList.add("hide");
+  $("#board").classList.remove("hide");
+  $("#out").classList.remove("hide");
+
+  $("#stats").innerHTML = `
+    <div class="stat"><div class="eyebrow">Clients</div><div class="v">${stats.clients}</div></div>
+    <div class="stat"><div class="eyebrow">Logging this week</div><div class="v">${stats.active_7}</div></div>
+    <div class="stat"><div class="eyebrow">Meals scanned</div><div class="v">${stats.meals}</div></div>
+  `;
+
+  $("#rows").innerHTML = clients.map(c => {
+    const cold = !c.last_log || (Date.now() - new Date(c.last_log)) / 86400000 > 3;
+    const bars = Array.from({ length: 7 }, (_, i) => `<i class="${i < c.days_last_7 ? "on" : ""}"></i>`).join("");
+    return `<tr onclick="openClient(${c.id})">
+      <td class="who"><b>${esc(c.name || "Unnamed")}</b><span>${esc(c.email)}</span></td>
+      <td><span class="tag">${esc(c.goal || "—")}</span></td>
+      <td><div class="adh">${bars}</div></td>
+      <td class="num">${c.avg_kcal || "—"}</td>
+      <td class="num">${c.avg_protein || "—"}g</td>
+      <td class="num">${c.total_meals}</td>
+      <td><span class="tag ${cold ? "cold" : ""}">${fdate(c.last_log)}</span></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="7" class="fine" style="padding:30px;text-align:center">No clients have signed up yet.</td></tr>`;
+}
+
+window.openClient = async (id) => {
+  const { client, meals, days } = await api("/api/coach/client/" + id);
+  const recent = days.slice(0, 14).reverse();
+  const max = Math.max(client.target_kcal, ...recent.map(d => d.kcal), 1);
+
+  $("#detailBody").innerHTML = `
+    <div class="card">
+      <div class="eyebrow">Client</div>
+      <h2 style="font-size:30px;margin:5px 0 3px">${esc(client.name || "Unnamed")}</h2>
+      <div class="fine">${esc(client.email)} · ${client.age} · ${esc(client.goal)} · target ${client.target_kcal} kcal / ${client.target_protein}g protein</div>
+      <div class="chart">${recent.map(d => `<div class="col"><i style="height:${Math.round((d.kcal / max) * 100)}%"></i><div class="lbl">${new Date(String(d.eaten_on).slice(0,10) + "T12:00").getDate()}</div></div>`).join("") || '<div class="fine">No days logged.</div>'}</div>
+      <div class="fine">Calories per day, most recent 14 logged days. Target line is ${client.target_kcal}.</div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:20px;margin-bottom:8px">Recent meals</h3>
+      ${meals.map(m => {
+        const s = m.structure || {};
+        return `<div class="meal">
+          ${m.thumb ? `<img src="data:image/jpeg;base64,${m.thumb}" alt="">` : `<div style="width:58px;height:58px;border-radius:9px;background:rgba(0,0,0,.3);flex:0 0 58px"></div>`}
+          <div class="body">
+            <b>${esc(m.title)}</b>
+            <div class="fine">${fdate(m.eaten_on)} · ${esc(m.slot)} · ${m.kcal} kcal · ${m.protein_g}g protein · ${m.fiber_g}g fiber</div>
+            ${m.user_note ? `<div class="fine" style="margin-top:4px">Client note: ${esc(m.user_note)}</div>` : ""}
+            ${m.coach_note ? `<div style="font-size:13px;margin-top:6px;border-left:2px solid var(--signal);padding-left:10px">${esc(m.coach_note)}</div>` : ""}
+            <div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap">
+              ${s.protein ? '<span class="tag">Protein</span>' : ""}
+              ${s.vegetable ? '<span class="tag">Veg</span>' : ""}
+              ${s.fiber ? '<span class="tag">Fiber</span>' : ""}
+              ${s.whole_grain ? '<span class="tag">Whole grain</span>' : ""}
+            </div>
+          </div>
+        </div>`;
+      }).join("") || '<div class="fine">No meals logged yet.</div>'}
+    </div>
+  `;
+  $("#board").classList.add("hide");
+  $("#detail").classList.remove("hide");
+  window.scrollTo(0, 0);
+};
+
+if (pw) load().catch(() => sessionStorage.removeItem("resetu_coach_pw"));
+</script>
+</body>
+</html>
