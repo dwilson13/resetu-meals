@@ -354,7 +354,7 @@ app.post("/api/analyze", auth, async (req, res) => {
 
     const t = parsed.totals || {};
     const day = eaten_on || new Date().toISOString().slice(0, 10);
-    const thumb = image.length > 400000 ? null : image;
+    const thumb = image.length > 1500000 ? null : image;
 
     const { rows } = await pool.query(
       `INSERT INTO meals (user_id, eaten_on, slot, title, items, kcal, protein_g, carbs_g, fat_g, fiber_g, sodium_mg, structure, add_next, coach_note, confidence, thumb, user_note)
